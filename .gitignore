@@ -1,0 +1,14 @@
+# Environment files
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local static images (generated pins)
+app/static/images/*
+!app/static/images/.gitkeep
+
+# IDE files
+.vscode/
+.idea/

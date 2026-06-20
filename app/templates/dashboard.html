@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pinterest Growth Automation Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%);
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-hover-border: rgba(255, 255, 255, 0.18);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --primary: #8b5cf6;
+            --primary-glow: rgba(139, 92, 246, 0.4);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.3);
+            --danger: #f43f5e;
+            --danger-glow: rgba(244, 63, 94, 0.3);
+            --warning: #f59e0b;
+            --warning-glow: rgba(245, 158, 11, 0.3);
+            --info: #06b6d4;
+            --info-glow: rgba(6, 182, 212, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header section */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo-section h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-section p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        .refresh-btn {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--primary);
+            color: #c084fc;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-hover-border);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-info h3 {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-info .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 0.2rem;
+        }
+
+        /* Color classes for stats */
+        .stat-pages .stat-icon { background: rgba(6, 182, 212, 0.15); color: var(--info); border: 1px solid rgba(6, 182, 212, 0.3); }
+        .stat-opps .stat-icon { background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .stat-approved .stat-icon { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+        .stat-published .stat-icon { background: rgba(139, 92, 246, 0.15); color: var(--primary); border: 1px solid rgba(139, 92, 246, 0.3); }
+
+        /* Main Dashboard Sections Split */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-badge {
+            background: rgba(255,255,255,0.08);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Glass Cards for items */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        /* Custom Scrollbar for list container */
+        .items-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .items-list::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.02);
+            border-radius: 10px;
+        }
+        .items-list::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        .items-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Opportunity Card */
+        .opp-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .opp-card:hover {
+            border-color: var(--card-hover-border);
+            transform: scale(1.01);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .opp-score-badge {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            font-weight: 700;
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px var(--success-glow);
+            font-size: 0.9rem;
+        }
+
+        .opp-topic {
+            font-size: 1.2rem;
+            font-weight: 600;
+            max-width: 80%;
+            margin-bottom: 0.5rem;
+        }
+
+        .opp-link {
+            color: var(--info);
+            font-size: 0.85rem;
+            text-decoration: none;
+            word-break: break-all;
+            display: inline-block;
+            margin-bottom: 1rem;
+            transition: opacity 0.2s;
+        }
+
+        .opp-link:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* Scores Breakdown */
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-val {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .score-lbl {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-top: 0.1rem;
+        }
+
+        /* Pin Card */
+        .pin-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .pin-card:hover {
+            border-color: var(--card-hover-border);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .pin-header {
+            position: relative;
+            height: 220px;
+            background: #1e293b;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pin-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .pin-card:hover .pin-image {
+            transform: scale(1.05);
+        }
+
+        .pin-status-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-approved { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.4); }
+        .badge-rejected { background: rgba(244, 63, 94, 0.2); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.4); }
+        .badge-published { background: rgba(139, 92, 246, 0.2); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.4); }
+        .badge-scheduled { background: rgba(6, 182, 212, 0.2); color: var(--info); border: 1px solid rgba(6, 182, 212, 0.4); }
+
+        .pin-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pin-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .pin-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .pin-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 0.8rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Action Buttons */
+        .actions-row {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.6rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn-approve {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .btn-approve:hover {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 0 12px var(--success-glow);
+        }
+
+        .btn-reject {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-reject:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 0 12px var(--danger-glow);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            min-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-success { border-left: 4px solid var(--success); }
+        .toast-danger { border-left: 4px solid var(--danger); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Top Header -->
+        <header>
+            <div class="logo-section">
+                <h1>⚡ Antigravity Pinterest Hub</h1>
+                <p>AI Growth Automation Agent control center</p>
+            </div>
+            <button class="refresh-btn" onclick="window.location.reload();">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                Sync Database
+            </button>
+        </header>
+
+        <!-- Stats Bar -->
+        <div class="stats-grid">
+            <div class="stat-card stat-pages">
+                <div class="stat-icon">📄</div>
+                <div class="stat-info">
+                    <h3>Crawled Pages</h3>
+                    <div class="stat-value">{{ pages|length }}</div>
+                </div>
+            </div>
+            <div class="stat-card stat-opps">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <h3>Pending Opps</h3>
+                    <div class="stat-value">{{ opportunities|selectattr('status', 'equalto', 'PENDING')|list|length }}</div>
+                </div>
+            </div>
+            <div class="stat-card stat-approved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>Approved Pins</h3>
+                    <div class="stat-value">{{ pins|selectattr('status', 'equalto', 'APPROVED')|list|length }}</div>
+                </div>
+            </div>
+            <div class="stat-card stat-published">
+                <div class="stat-icon">📌</div>
+                <div class="stat-info">
+                    <h3>Published Pins</h3>
+                    <div class="stat-value">{{ pins|selectattr('status', 'equalto', 'PUBLISHED')|list|length }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="dashboard-layout">
+            <!-- Left Side: Opportunities -->
+            <div>
+                <div class="section-header">
+                    <div class="section-title">🎯 Discovery Opportunities</div>
+                    {% set pending_opps = opportunities|selectattr('status', 'equalto', 'PENDING')|list %}
+                    <span class="section-badge">{{ pending_opps|length }} Pending</span>
+                </div>
+                
+                <div class="items-list">
+                    {% if not pending_opps %}
+                        <div class="opp-card" style="text-align: center; color: var(--text-secondary);">
+                            <p>No pending opportunities.</p>
+                        </div>
+                    {% endif %}
+                    {% for opp in pending_opps %}
+                        <div class="opp-card" id="opp-{{ opp.id }}">
+                            <div class="opp-score-badge">{{ opp.final_score }} pts</div>
+                            <div class="opp-topic">{{ opp.topic }}</div>
+                            <a href="{{ opp.page.url if opp.page else '#' }}" target="_blank" class="opp-link">
+                                {{ opp.page.url if opp.page else 'No target URL' }}
+                            </a>
+                            
+                            <!-- Heuristic Scores Grid -->
+                            <div class="scores-grid">
+                                <div class="score-item">
+                                    <div class="score-val">{{ opp.relevance_score|round|int }}</div>
+                                    <div class="score-lbl">Relevance</div>
+                                </div>
+                                <div class="score-item">
+                                    <div class="score-val">{{ opp.traffic_score|round|int }}</div>
+                                    <div class="score-lbl">SEO</div>
+                                </div>
+                                <div class="score-item">
+                                    <div class="score-val">{{ opp.engagement_score|round|int }}</div>
+                                    <div class="score-lbl">Visual</div>
+                                </div>
+                                <div class="score-item">
+                                    <div class="score-val">{{ opp.trend_score|round|int }}</div>
+                                    <div class="score-lbl">Trend</div>
+                                </div>
+                                <div class="score-item">
+                                    <div class="score-val">{{ opp.competition_score|round|int }}</div>
+                                    <div class="score-lbl">Comp</div>
+                                </div>
+                            </div>
+                            
+                            <div class="actions-row">
+                                <button class="btn btn-approve" id="approve-opp-btn-{{ opp.id }}" onclick="actionOpp('{{ opp.id }}', 'approve')">
+                                    <span>Approve</span>
+                                </button>
+                                <button class="btn btn-reject" id="reject-opp-btn-{{ opp.id }}" onclick="actionOpp('{{ opp.id }}', 'reject')">
+                                    <span>Reject</span>
+                                </button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Side: Pins Queue -->
+            <div>
+                <div class="section-header">
+                    <div class="section-title">🎨 Generated Pins Queue</div>
+                    {% set active_pins = pins|selectattr('status', 'in', ['PENDING', 'SCHEDULED'])|list %}
+                    <span class="section-badge">{{ active_pins|length }} Active</span>
+                </div>
+                
+                <div class="items-list">
+                    {% if not active_pins %}
+                        <div class="opp-card" style="text-align: center; color: var(--text-secondary);">
+                            <p>No active pins in the queue.</p>
+                        </div>
+                    {% endif %}
+                    {% for pin in active_pins %}
+                        <div class="pin-card" id="pin-{{ pin.id }}">
+                            <div class="pin-header">
+                                {% if pin.image_url %}
+                                    <img src="{{ pin.image_url }}" alt="{{ pin.title }}" class="pin-image">
+                                {% else %}
+                                    <div style="font-size: 3rem;">🖼️</div>
+                                {% endif %}
+                                <span class="pin-status-badge badge-{{ pin.status|lower }}">{{ pin.status }}</span>
+                            </div>
+                            <div class="pin-body">
+                                {% if pin.status == 'PENDING' %}
+                                    <div style="margin-bottom: 0.8rem;">
+                                        <label style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 0.2rem;">Title</label>
+                                        <input type="text" id="pin-title-input-{{ pin.id }}" value="{{ pin.title }}" style="width: 100%; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 0.5rem; border-radius: 8px; font-weight: 600; font-family: inherit;">
+                                    </div>
+                                    <div style="margin-bottom: 0.8rem;">
+                                        <label style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 0.2rem;">Description</label>
+                                        <textarea id="pin-desc-input-{{ pin.id }}" style="width: 100%; height: 80px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 0.5rem; border-radius: 8px; font-size: 0.85rem; resize: none; font-family: inherit;">{{ pin.description }}</textarea>
+                                    </div>
+                                    <div style="margin-bottom: 1rem;">
+                                        <label style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 0.2rem;">Website Link</label>
+                                        <input type="text" id="pin-url-input-{{ pin.id }}" value="{{ pin.url }}" style="width: 100%; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); color: var(--info); padding: 0.5rem; border-radius: 8px; font-size: 0.85rem; font-family: inherit;">
+                                    </div>
+                                {% else %}
+                                    <div class="pin-title">{{ pin.title }}</div>
+                                    <p class="pin-desc">{{ pin.description }}</p>
+                                    <div style="margin-bottom: 1rem; font-size: 0.85rem;">
+                                        <span style="color: var(--text-secondary);">Link: </span>
+                                        <a href="{{ pin.url }}" target="_blank" class="pin-url-static" style="color: var(--info); text-decoration: none; word-break: break-all;">{{ pin.url }}</a>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="pin-meta">
+                                    <span>Board: {{ pin.board.name if pin.board else 'Discoveries' }}</span>
+                                    <span>ID: #{{ pin.id }}</span>
+                                </div>
+                                
+                                {% if pin.status == 'PENDING' %}
+                                <div class="actions-row">
+                                    <button class="btn btn-approve" id="approve-pin-btn-{{ pin.id }}" onclick="actionPin('{{ pin.id }}', 'approve')">
+                                        <span>Approve</span>
+                                    </button>
+                                    <button class="btn btn-reject" id="reject-pin-btn-{{ pin.id }}" onclick="actionPin('{{ pin.id }}', 'reject')">
+                                        <span>Reject</span>
+                                    </button>
+                                </div>
+                                {% else %}
+                                <div class="actions-row">
+                                    <div style="font-weight: 600; color: var(--success); text-transform: uppercase; text-align: center; width: 100%;">
+                                        Scheduled
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Area -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Triggered when an opportunity is approved or rejected
+        async function actionOpp(id, action) {
+            const endpoint = `/api/opportunities/${id}/${action}`;
+            try {
+                const response = await fetch(endpoint);
+                if (response.ok) {
+                    showToast(`Opportunity successfully ${action}d!`, 'success');
+                    // Visually disable or slide out the opportunity card
+                    const card = document.getElementById(`opp-${id}`);
+                    card.style.opacity = '0.5';
+                    card.style.pointerEvents = 'none';
+                    // Update actions to show status
+                    const actionsRow = card.querySelector('.actions-row');
+                    actionsRow.innerHTML = `<div style="font-weight: 600; color: ${action === 'approve' ? 'var(--success)' : 'var(--danger)'}; text-transform: uppercase;">Opportunity ${action}d</div>`;
+                } else {
+                    showToast(`Failed to ${action} opportunity.`, 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Network error processing request.', 'danger');
+            }
+        }
+
+        // Triggered when a pin is approved or rejected
+        async function actionPin(id, action) {
+            let endpoint = `/api/pins/${id}/${action}`;
+            let titleVal = '';
+            let descVal = '';
+            let urlVal = '';
+            
+            if (action === 'approve') {
+                const titleInput = document.getElementById(`pin-title-input-${id}`);
+                const descInput = document.getElementById(`pin-desc-input-${id}`);
+                const urlInput = document.getElementById(`pin-url-input-${id}`);
+                if (titleInput && descInput && urlInput) {
+                    titleVal = titleInput.value;
+                    descVal = descInput.value;
+                    urlVal = urlInput.value;
+                    endpoint += `?title=${encodeURIComponent(titleVal)}&description=${encodeURIComponent(descVal)}&url=${encodeURIComponent(urlVal)}`;
+                }
+            }
+            
+            try {
+                const response = await fetch(endpoint);
+                if (response.ok) {
+                    showToast(`Pin successfully ${action}d!`, 'success');
+                    // Visually update the pin card status
+                    const card = document.getElementById(`pin-${id}`);
+                    const badge = card.querySelector('.pin-status-badge');
+                    
+                    // Replace inputs with static text if approved
+                    if (action === 'approve') {
+                        badge.className = 'pin-status-badge badge-scheduled';
+                        badge.innerText = 'SCHEDULED';
+                        
+                        const pinBody = card.querySelector('.pin-body');
+                        
+                        // Render static text elements
+                        const staticHTML = `
+                            <div class="pin-title">${escapeHtml(titleVal)}</div>
+                            <p class="pin-desc">${escapeHtml(descVal)}</p>
+                            <div style="margin-bottom: 1rem; font-size: 0.85rem;">
+                                <span style="color: var(--text-secondary);">Link: </span>
+                                <a href="${escapeHtml(urlVal)}" target="_blank" class="pin-url-static" style="color: var(--info); text-decoration: none; word-break: break-all;">${escapeHtml(urlVal)}</a>
+                            </div>
+                        `;
+                        
+                        // Extract meta and actions elements to preserve them
+                        const metaHTML = card.querySelector('.pin-meta').outerHTML;
+                        
+                        // Replace pin-body content
+                        pinBody.innerHTML = staticHTML + metaHTML + `
+                            <div class="actions-row">
+                                <div style="font-weight: 600; color: var(--success); text-transform: uppercase; text-align: center; width: 100%;">Pin Scheduled</div>
+                            </div>
+                        `;
+                    } else {
+                        // Slide out and remove card for rejection
+                        card.style.transition = 'all 0.4s ease';
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.95) translateY(10px)';
+                        setTimeout(() => {
+                            card.remove();
+                        }, 400);
+                    }
+                } else {
+                    showToast(`Failed to ${action} pin.`, 'danger');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Network error processing request.', 'danger');
+            }
+        }
+
+        // Helper to escape HTML tags to prevent XSS during local DOM updates
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✅' : '❌'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 50);
+
+            // Auto remove
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.remove();
+                }, 400);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
